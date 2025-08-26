@@ -1,0 +1,858 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GhostLottery</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    body {
+      font-family: 'Segoe UI', 'SF Pro Display', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: linear-gradient(135deg, #0a1724, #152536, #1c3248);
+      color: #fff;
+      min-height: 100vh;
+      overflow-x: hidden;
+      position: relative;
+    }
+    
+    /* Floating particles background */
+    #particles {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -1;
+      pointer-events: none;
+    }
+    
+    /* Password overlay */
+    #passwordOverlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex-direction: column;
+      z-index: 10000;
+      background: radial-gradient(circle at center, rgba(7, 40, 70, 0.9), rgba(0, 15, 30, 0.95));
+    }
+    
+    /* Floating login container */
+    .floating-login-container {
+      position: relative;
+      width: 100%;
+      max-width: 420px;
+      perspective: 1000px;
+    }
+    
+    /* Floating login card */
+    .floating-login {
+      background: rgba(0, 30, 60, 0.25);
+      padding: 40px;
+      border-radius: 24px;
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(0, 180, 255, 0.3);
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4), 
+                  0 0 40px rgba(0, 180, 255, 0.1) inset,
+                  0 0 60px rgba(0, 180, 255, 0.2);
+      text-align: center;
+      transform-style: preserve-3d;
+      animation: float 6s ease-in-out infinite;
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .floating-login::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: linear-gradient(45deg, transparent, rgba(0, 180, 255, 0.1), transparent);
+      transform: rotate(45deg);
+      animation: shine 8s infinite;
+      z-index: 0;
+    }
+    
+    .login-content {
+      position: relative;
+      z-index: 1;
+    }
+    
+    .login-header {
+      margin-bottom: 30px;
+    }
+    
+    .login-icon {
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      background: linear-gradient(145deg, rgba(0, 180, 255, 0.8), rgba(0, 100, 200, 0.8));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 20px;
+      border: 2px solid rgba(255, 255, 255, 0.2);
+      box-shadow: 0 0 20px rgba(0, 180, 255, 0.5);
+      animation: pulse 3s infinite;
+    }
+    
+    .login-icon i {
+      font-size: 32px;
+      color: white;
+    }
+    
+    .login-header h2 {
+      font-size: 2.2rem;
+      font-weight: 600;
+      margin-bottom: 12px;
+      letter-spacing: 1px;
+      background: linear-gradient(to right, #00b4ff, #80d6ff);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+    }
+    
+    .login-header p {
+      font-size: 1rem;
+      opacity: 0.8;
+      letter-spacing: 0.5px;
+    }
+    
+    .input-group {
+      position: relative;
+      margin-bottom: 24px;
+    }
+    
+    #passwordInput {
+      padding: 16px 20px;
+      font-size: 1.1rem;
+      border-radius: 12px;
+      border: none;
+      outline: none;
+      width: 100%;
+      background: rgba(0, 30, 60, 0.25);
+      color: white;
+      border: 1px solid rgba(0, 180, 255, 0.3);
+      transition: all 0.3s ease;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+    }
+    
+    #passwordInput:focus {
+      border-color: rgba(0, 180, 255, 0.6);
+      background: rgba(0, 180, 255, 0.1);
+      box-shadow: 0 0 0 4px rgba(0, 180, 255, 0.15),
+                  0 0 20px rgba(0, 180, 255, 0.3);
+      transform: translateY(-2px);
+    }
+    
+    #passwordInput::placeholder {
+      color: rgba(200, 230, 255, 0.5);
+    }
+    
+    .login-btn {
+      padding: 16px 0;
+      font-size: 1.1rem;
+      background: linear-gradient(145deg, #0080c0, #004080);
+      color: white;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(0, 180, 255, 0.3), 
+                  inset 0 4px 10px rgba(255, 255, 255, 0.2);
+      transition: all 0.3s ease;
+      width: 100%;
+      font-weight: 600;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      position: relative;
+      overflow: hidden;
+      z-index: 1;
+    }
+    
+    .login-btn::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(145deg, #00b4ff, #0060c0);
+      z-index: -1;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+    
+    .login-btn:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 12px 25px rgba(0, 180, 255, 0.4), 
+                  inset 0 4px 15px rgba(255, 255, 255, 0.3);
+    }
+    
+    .login-btn:hover::before {
+      opacity: 1;
+    }
+    
+    .login-btn:active {
+      transform: translateY(1px);
+      box-shadow: 0 4px 12px rgba(0, 180, 255, 0.3), 
+                  inset 0 4px 8px rgba(0, 0, 0, 0.2);
+    }
+    
+    #errorMsg {
+      color: #ff4d4d;
+      margin-top: 16px;
+      font-size: 1rem;
+      min-height: 24px;
+      font-weight: 500;
+      text-shadow: 0 0 8px rgba(255, 77, 77, 0.3);
+    }
+    
+    .floating-objects {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      top: 0;
+      left: 0;
+      pointer-events: none;
+    }
+    
+    .floating-object {
+      position: absolute;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: rgba(0, 180, 255, 0.3);
+      box-shadow: 0 0 10px rgba(0, 180, 255, 0.5);
+      animation: floatAround 15s infinite linear;
+    }
+    
+    .floating-object:nth-child(1) {
+      top: 10%;
+      left: 20%;
+      width: 15px;
+      height: 15px;
+      animation-delay: 0s;
+      animation-duration: 18s;
+    }
+    
+    .floating-object:nth-child(2) {
+      top: 70%;
+      left: 80%;
+      width: 25px;
+      height: 25px;
+      animation-delay: 2s;
+      animation-duration: 20s;
+    }
+    
+    .floating-object:nth-child(3) {
+      top: 40%;
+      left: 10%;
+      width: 10px;
+      height: 10px;
+      animation-delay: 4s;
+      animation-duration: 15s;
+    }
+    
+    .floating-object:nth-child(4) {
+      top: 20%;
+      left: 70%;
+      width: 18px;
+      height: 18px;
+      animation-delay: 1s;
+      animation-duration: 22s;
+    }
+    
+    .floating-object:nth-child(5) {
+      top: 80%;
+      left: 30%;
+      width: 12px;
+      height: 12px;
+      animation-delay: 3s;
+      animation-duration: 17s;
+    }
+    
+    /* Main content styling */
+    iframe {
+      width: 100vw;
+      height: 100vh;
+      border: none;
+      display: block;
+      z-index: 1;
+    }
+    
+    /* Enhanced VIP Panel */
+    #vipPanel {
+      position: fixed;
+      top: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 95%;
+      max-width: 1200px;
+      padding: 20px 30px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 10000;
+      border-radius: 20px;
+      transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      background: rgba(7, 40, 70, 0.6);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(0, 180, 255, 0.3);
+      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.3),
+                  0 0 40px rgba(0, 180, 255, 0.15) inset;
+    }
+    
+    .panel-section {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 0 15px;
+    }
+    
+    .panel-label {
+      color: rgba(200, 230, 255, 0.9);
+      font-size: 0.9rem;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      font-weight: 500;
+    }
+    
+    .panel-label i {
+      margin-right: 8px;
+      font-size: 1rem;
+    }
+    
+    .panel-value {
+      font-weight: 700;
+      text-shadow: 0 0 10px rgba(0, 180, 255, 0.8);
+      background: rgba(0, 180, 255, 0.15);
+      padding: 8px 16px;
+      border-radius: 12px;
+      min-width: 120px;
+      text-align: center;
+      font-size: 1.1rem;
+      border: 1px solid rgba(0, 180, 255, 0.2);
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+    }
+    
+    /* Enhanced Toggle button */
+    #toggleIcon {
+      position: fixed;
+      bottom: 30px;
+      right: 30px;
+      width: 70px;
+      height: 70px;
+      font-size: 32px;
+      border-radius: 50%;
+      background: linear-gradient(145deg, rgba(0, 180, 255, 0.8), rgba(0, 100, 200, 0.8));
+      color: white;
+      border: 1px solid rgba(0, 180, 255, 0.5);
+      box-shadow: 0 0 25px rgba(0, 180, 255, 0.6), 
+                  0 0 35px rgba(0, 160, 240, 0.5), 
+                  inset 0 0 20px rgba(0, 160, 240, 0.4);
+      display: none;
+      cursor: pointer;
+      z-index: 10001;
+      transition: all 0.3s ease;
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+    }
+    
+    #toggleIcon:hover {
+      transform: scale(1.15) rotate(12deg);
+      box-shadow: 0 0 30px rgba(0, 180, 255, 0.8), 
+                  0 0 50px rgba(0, 160, 240, 0.6), 
+                  inset 0 0 25px rgba(0, 160, 240, 0.5);
+    }
+    
+    /* Enhanced Percentage display */
+    .percentage-container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin-left: 20px;
+    }
+    
+    .percentage-label {
+      font-size: 0.95rem;
+      color: rgba(200, 230, 255, 0.9);
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+    }
+    
+    .percentage-value {
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: #00b4ff;
+      text-shadow: 0 0 12px rgba(0, 180, 255, 0.9);
+      margin-bottom: 5px;
+    }
+    
+    .percentage-bar {
+      width: 120px;
+      height: 8px;
+      background: rgba(0, 40, 80, 0.4);
+      border-radius: 4px;
+      overflow: hidden;
+      margin-top: 5px;
+      box-shadow: 0 0 8px rgba(0, 0, 0, 0.2) inset;
+    }
+    
+    .percentage-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #0080c0, #00b4ff);
+      border-radius: 4px;
+      transition: width 0.7s ease;
+      box-shadow: 0 0 10px rgba(0, 180, 255, 0.6);
+    }
+    
+    /* Password Link Styling */
+    .password-link {
+      margin-top: 15px;
+      font-size: 0.9rem;
+      color: rgba(200, 230, 255, 0.7);
+      text-decoration: none;
+      transition: all 0.3s ease;
+      display: inline-block;
+    }
+    
+    .password-link:hover {
+      color: #00b4ff;
+      text-shadow: 0 0 8px rgba(0, 180, 255, 0.5);
+      transform: translateY(-2px);
+    }
+    
+    /* Red/Green color styles - UPDATED */
+    .prediction-Red {
+      color: #ff4d4d !important; /* Red color for Red */
+      text-shadow: 0 0 10px rgba(255, 77, 77, 0.8) !important;
+      background: rgba(255, 77, 77, 0.15) !important;
+      border: 1px solid rgba(255, 77, 77, 0.3) !important;
+    }
+    
+    .prediction-Green {
+      color: #4dff4d !important; /* Green color for Green */
+      text-shadow: 0 0 10px rgba(77, 255, 77, 0.8) !important;
+      background: rgba(77, 255, 77, 0.15) !important;
+      border: 1px solid rgba(77, 255, 77, 0.3) !important;
+    }
+    
+    /* Animations */
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-10px) scale(0.95); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    
+    @keyframes float {
+      0% { transform: translateY(0) rotate(0deg); }
+      50% { transform: translateY(-15px) rotate(2deg); }
+      100% { transform: translateY(0) rotate(0deg); }
+    }
+    
+    @keyframes floatAround {
+      0% { transform: translate(0, 0) rotate(0deg); }
+      25% { transform: translate(20px, 30px) rotate(90deg); }
+      50% { transform: translate(0, 60px) rotate(180deg); }
+      75% { transform: translate(-20px, 30px) rotate(270deg); }
+      100% { transform: translate(0, 0) rotate(360deg); }
+    }
+    
+    @keyframes shine {
+      0% { left: -100%; }
+      20% { left: 100%; }
+      100% { left: 100%; }
+    }
+    
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(0, 180, 255, 0.5); }
+      70% { box-shadow: 0 0 0 15px rgba(0, 180, 255, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(0, 180, 255, 0); }
+    }
+    
+    @keyframes glow {
+      0% { text-shadow: 0 0 5px rgba(0, 180, 255, 0.7); }
+      50% { text-shadow: 0 0 15px rgba(0, 180, 255, 0.9), 0 0 20px rgba(0, 180, 255, 0.5); }
+      100% { text-shadow: 0 0 5px rgba(0, 180, 255, 0.7); }
+    }
+    
+    /* Responsive adjustments */
+    @media (max-width: 1024px) {
+      #vipPanel {
+        flex-wrap: wrap;
+        justify-content: center;
+        padding: 15px;
+      }
+      
+      .panel-section {
+        margin: 10px;
+        min-width: 160px;
+      }
+      
+      .floating-login {
+        padding: 30px;
+      }
+      
+      .login-header h2 {
+        font-size: 1.8rem;
+      }
+    }
+    
+    @media (max-width: 768px) {
+      #vipPanel {
+        top: 10px;
+        width: 98%;
+        padding: 12px;
+      }
+      
+      .panel-section {
+        min-width: 140px;
+        padding: 0 8px;
+      }
+      
+      .panel-value {
+        min-width: 100px;
+        font-size: 1rem;
+        padding: 6px 12px;
+      }
+      
+      .percentage-bar {
+        width: 100px;
+      }
+      
+      .floating-login {
+        padding: 25px 20px;
+      }
+      
+      .login-header h2 {
+        font-size: 1.5rem;
+      }
+      
+      #passwordInput {
+        padding: 14px;
+        font-size: 1rem;
+      }
+      
+      .login-btn {
+        padding: 14px 0;
+        font-size: 1rem;
+      }
+      
+      .login-icon {
+        width: 60px;
+        height: 60px;
+      }
+      
+      .login-icon i {
+        font-size: 24px;
+      }
+    }
+    
+    @media (max-width: 480px) {
+      #vipPanel {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      
+      .panel-section {
+        flex-direction: row;
+        justify-content: space-between;
+        margin: 8px 0;
+        min-width: auto;
+      }
+      
+      .panel-label {
+        margin-bottom: 0;
+        font-size: 0.85rem;
+      }
+      
+      .panel-value {
+        min-width: 80px;
+        font-size: 0.9rem;
+      }
+      
+      .percentage-container {
+        margin-left: 0;
+        flex-direction: row;
+        justify-content: space-between;
+        width: 100%;
+        margin-top: 10px;
+      }
+      
+      .percentage-label {
+        margin-bottom: 0;
+      }
+      
+      .percentage-value {
+        order: 3;
+      }
+      
+      .percentage-bar {
+        width: 60px;
+        margin: 0 10px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Floating particles background -->
+  <div id="particles"></div>
+  
+  <!-- Password Overlay with Floating Login -->
+  <div id="passwordOverlay">
+    <div class="floating-login-container">
+      <div class="floating-login">
+        <div class="floating-objects">
+          <div class="floating-object"></div>
+          <div class="floating-object"></div>
+          <div class="floating-object"></div>
+          <div class="floating-object"></div>
+          <div class="floating-object"></div>
+        </div>
+        
+        <div class="login-content">
+          <div class="login-header">
+            <div class="login-icon">
+              <i class="fas fa-lock"></i>
+            </div>
+            <h2>GHOST CK</h2>
+            <p>Enter your password to unlock premium features</p>
+          </div>
+          
+          <div class="input-group">
+            <input type="password" id="passwordInput" placeholder="Enter Password" autocomplete="off">
+          </div>
+          
+          <button class="login-btn" onclick="checkPassword()">Unlock</button>
+          <div id="errorMsg"></div>
+          
+          <!-- Password link -->
+          <a href="#" id="passwordLink" class="password-link" style="display: none;">
+            <i class="fas fa-external-link-alt"></i> Click here for special content
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <!-- Main content -->
+  <iframe id="mainFrame" src="https://cklottery.cc/#/register?invitationCode=81158469088" style="display:none;"></iframe>
+  
+  <!-- VIP Panel -->
+  <div id="vipPanel" ondblclick="hidePanel()" style="display:none;">
+    <div class="panel-section">
+      <div class="panel-label"><i class="fas fa-hashtag"></i>Prediction</div>
+      <div class="panel-value" id="period1m">20250721100010526</div>
+    </div>
+    
+    <div class="panel-section">
+      <div class="panel-label"><i class="fas fa-clock"></i> Time</div>
+      <div class="panel-value" id="timer1m">00:10</div>
+    </div>
+    
+    <div class="panel-section">
+      <div class="panel-label"><i class="fas fa-robot"></i> AI Prediction</div>
+      <div class="panel-value" id="randomWord">Red</div>
+    </div>
+    
+    <!-- Percentage display -->
+    <div class="panel-section percentage-container">
+      <div class="panel-label"><i class="fas fa-chart-line"></i> Win Chance</div>
+      <div class="percentage-value" id="winPercentage">85%</div>
+      <div class="percentage-bar">
+        <div class="percentage-fill" id="percentageFill" style="width: 78%;"></div>
+      </div>
+    </div>
+  </div>
+  
+  <!-- Toggle Button -->
+  <button id="toggleIcon" onclick="showPanel()" title="Show Panel"><i class="fas fa-club"></i></button>
+  
+  <script>
+    // Password verification with links
+    const PASSWORD_CONFIG = {
+      "Ghost225Pro": "https://cklottery.cc/#/register?invitationCode=81158469088",
+      <!-- "KZT2005": "https://cklottery.cc/#/register?invitationCode=54754513937", -->
+      "Nerox270": "https://cklottery.cc/#/register?invitationCode=61426522528",
+      "KZT2005": "https://cklottery.cc/#/register?invitationCode=54754513937"
+    };
+    
+    function checkPassword() {
+      const inputVal = document.getElementById("passwordInput").value;
+      const errorMsg = document.getElementById("errorMsg");
+      const passwordLink = document.getElementById("passwordLink");
+      
+      if (PASSWORD_CONFIG.hasOwnProperty(inputVal)) {
+        localStorage.setItem("vipAccess", "true");
+        document.getElementById("passwordOverlay").style.display = "none";
+        document.getElementById("mainFrame").style.display = "block";
+        document.getElementById("vipPanel").style.display = "flex";
+        document.getElementById("vipPanel").style.animation = "fadeIn 0.6s ease-out";
+        
+        // Show password link if available
+        if (PASSWORD_CONFIG[inputVal]) {
+          passwordLink.href = PASSWORD_CONFIG[inputVal];
+          passwordLink.style.display = "block";
+          passwordLink.target = "_blank";
+        } else {
+          passwordLink.style.display = "none";
+        }
+      } else {
+        errorMsg.innerText = "❌ Incorrect password. Please try again.";
+        errorMsg.style.color = "#ff4d4d";
+        document.getElementById("passwordInput").style.borderColor = "#ff4d4d";
+        document.getElementById("passwordInput").style.boxShadow = "0 0 0 4px rgba(255, 77, 77, 0.2)";
+        passwordLink.style.display = "none";
+        
+        // Shake animation for error
+        document.querySelector(".floating-login").animate([
+          { transform: 'translateX(0)' },
+          { transform: 'translateX(-10px)' },
+          { transform: 'translateX(10px)' },
+          { transform: 'translateX(-10px)' },
+          { transform: 'translateX(0)' }
+        ], {
+          duration: 400
+        });
+      }
+    }
+    
+    // Handle Enter key in password field
+    document.getElementById("passwordInput").addEventListener("keypress", function(e) {
+      if (e.key === "Enter") {
+        checkPassword();
+      }
+    });
+    
+    // Particle background effect
+    function initParticles() {
+      const container = document.getElementById('particles');
+      const particleCount = 60;
+      
+      for (let i = 0; i < particleCount; i++) {
+        const particle = document.createElement('div');
+        particle.style.position = 'absolute';
+        const size = Math.random() * 10 + 2;
+        particle.style.width = `${size}px`;
+        particle.style.height = `${size}px`;
+        particle.style.background = `rgba(0, 180, 255, ${Math.random() * 0.2 + 0.1})`;
+        particle.style.borderRadius = '50%';
+        particle.style.left = `${Math.random() * 100}%`;
+        particle.style.top = `${Math.random() * 100}%`;
+        particle.style.boxShadow = '0 0 10px rgba(0, 180, 255, 0.5)';
+        particle.style.zIndex = '-1';
+        
+        // Animation
+        const duration = Math.random() * 20 + 10;
+        particle.style.animation = `float ${duration}s ease-in-out infinite`;
+        particle.style.animationDelay = `${Math.random() * 5}s`;
+        
+        container.appendChild(particle);
+      }
+    }
+    
+    // Panel controls
+    const vipPanel = document.getElementById('vipPanel');
+    const toggleIcon = document.getElementById('toggleIcon');
+    const randomWordEl = document.getElementById('randomWord');
+    const winPercentageEl = document.getElementById('winPercentage');
+    const percentageFillEl = document.getElementById('percentageFill');
+    
+    function hidePanel() {
+      vipPanel.style.display = 'none';
+      toggleIcon.style.display = 'block';
+      toggleIcon.style.animation = "fadeIn 0.5s ease-out";
+    }
+    
+    function showPanel() {
+      vipPanel.style.display = 'flex';
+      toggleIcon.style.display = 'none';
+      vipPanel.style.animation = "fadeIn 0.5s ease-out";
+    }
+    
+    let lastMinute = -1;
+    const words = ['Red', 'Green'];
+
+    function updateData() {
+      const now = new Date();
+      const seconds = now.getUTCSeconds();
+      const remainingSeconds = 60 - seconds;
+      const minutes = now.getUTCMinutes();
+      const hours = now.getUTCHours();
+      const totalMinutes = hours * 60 + minutes;
+
+      if (seconds === 0 && lastMinute !== minutes) {
+        const randomIndex = Math.floor(Math.random() * words.length);
+        const prediction = words[randomIndex];
+        randomWordEl.textContent = prediction;
+        
+        // Apply color based on prediction
+        if (prediction === 'Red') {
+          randomWordEl.className = 'panel-value prediction-Red';
+        } else {
+          randomWordEl.className = 'panel-value prediction-Green';
+        }
+        
+        // Update win percentage based on prediction
+        let winPercentage;
+        if (prediction === 'Red') {
+          winPercentage = 70 + Math.floor(Math.random() * 16); // 70-85%
+        } else {
+          winPercentage = 75 + Math.floor(Math.random() * 21); // 75-95%
+        }
+        
+        winPercentageEl.textContent = `${winPercentage}%`;
+        percentageFillEl.style.width = `${winPercentage}%`;
+        
+        lastMinute = minutes;
+      }
+
+      const year = now.getUTCFullYear();
+      const month = String(now.getUTCMonth() + 1).padStart(2, '0');
+      const day = String(now.getUTCDate()).padStart(2, '0');
+      const dateStr = `${year}${month}${day}`;
+      const periodNumber = dateStr + '1000' + String(10001 + totalMinutes);
+      document.getElementById('period1m').textContent = periodNumber;
+
+      const formattedTime = `00:${String(remainingSeconds).padStart(2, '0')}`;
+      document.getElementById('timer1m').textContent = formattedTime;
+    }
+
+    // Initialize when DOM is loaded
+    window.addEventListener("DOMContentLoaded", () => {
+      initParticles();
+      
+      if (localStorage.getItem("vipAccess") === "true") {
+        document.getElementById("passwordOverlay").style.display = "none";
+        document.getElementById("mainFrame").style.display = "block";
+        document.getElementById("vipPanel").style.display = "flex";
+      }
+      
+      // Initialize prediction color
+      if (randomWordEl.textContent === 'Red') {
+        randomWordEl.className = 'panel-value prediction-Red';
+      } else {
+        randomWordEl.className = 'panel-value prediction-Green';
+      }
+      
+      updateData();
+      setInterval(updateData, 1000);
+    });
+  </script>
+</body>
+</html>
